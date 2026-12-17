@@ -36,9 +36,12 @@ export default function App(){
   }, [location])
 
   const logout = async () => {
-    await fetch('/users/logout')
-    setUser(null)
-    nav('/')
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' })
+    } finally {
+      setUser(null)
+      nav('/')
+    }
   }
 
   return (
