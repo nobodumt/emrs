@@ -95,17 +95,17 @@ exports.myAppts = (req, res) => {
 
 exports.apptShow = (req, res) => {
     Appointment.findById(req.params.id).populate('creator', 'firstName lastName')
-    .then(trade => {
-        if(!trade) return res.status(404).json({ error: 'Not found' });
-        res.json(trade);
+    .then(appointment => {
+        if(!appointment) return res.status(404).json({ error: 'Not found' });
+        res.json(appointment);
     })
     .catch(err => res.status(500).json({ error: err.message }));
 };
 
 exports.apptCreate = (req, res) => {
-    let trade = new Appointment(req.body);
-    trade.creator = req.session.user;
-    trade.save()
+    let appointment = new Appointment(req.body);
+    appointment.creator = req.session.user;
+    appointment.save()
     .then(t => res.status(201).json(t))
     .catch(err => {
         if(err.name === 'ValidationError') return res.status(400).json({ error: err.message });
@@ -115,10 +115,10 @@ exports.apptCreate = (req, res) => {
 
 exports.apptUpdate = (req, res) => {
     Appointment.findById(req.params.id)
-    .then(trade => {
-        if(!trade) return res.status(404).json({ error: 'Not found' });
-        Object.assign(trade, req.body);
-        return trade.save();
+    .then(appointment => {
+        if(!appointment) return res.status(404).json({ error: 'Not found' });
+        Object.assign(appointment, req.body);
+        return appointment.save();
     })
     .then(t => res.json(t))
     .catch(err => {
