@@ -1,28 +1,22 @@
 # EMRS - Electronic Medical Records System
 
-A full-stack web application for **NovoCare**, a primary care clinic serving patients of all ages. EMRS provides comprehensive management of patient records, appointments, prescriptions, and billing.
+A full-stack web application for **NovoCare**, a primary care clinic. The current React application supports staff authentication, appointment management, and patient browsing.
 
 ## Features
 
-- **Patient Management** - Add, view, and manage patient records including personal info, insurance details, and medical history
-- **Appointment Scheduling** - Schedule and manage appointments between patients and doctors at different facilities
-- **Doctor Management** - Track doctors by specialty and facility location
-- **Medical Records** - Document diagnoses, treatments, and health status for each patient visit
-- **Prescription System** - Prescribe medications with dosage instructions linked to health records
-- **Service Orders** - Order lab tests, exams, and other services for patients
-- **Billing & Invoices** - Track service fees, payments, and outstanding balances
-- **User Authentication** - Secure login for staff and administrators
+- **Appointment Management** - Create, view, and edit appointments; creators and the receptionist can manage them
+- **Receptionist Dashboard** - View the all-appointments list
+- **Patient Browsing** - View the patient list and patient details
+- **User Authentication** - Session-based signup, login, and logout
 
 ## Tech Stack
 
 ### Backend
 - **Runtime:** Node.js
 - **Framework:** Express.js
-- **Database:** MySQL (primary data), MongoDB (Mongoose for additional models)
+- **Database:** MongoDB with Mongoose
 - **Authentication:** express-session with bcrypt password hashing
-- **Validation:** express-validator
-- **Rate Limiting:** express-rate-limit
-- **Templating:** EJS
+- **Page delivery:** React single-page application; Express provides JSON API routes
 
 ### Frontend
 - **Framework:** React 18
@@ -35,74 +29,45 @@ A full-stack web application for **NovoCare**, a primary care clinic serving pat
 emrs-react/
 ├── client/                  # React frontend
 │   ├── src/
-│   │   ├── pages/           # Page components (Home, Login, Profile, Appts, Patients)
-│   │   ├── App.jsx          # Main React app with routing
-│   │   ├── index.css        # Global styles
+│   │   ├── components/      # Shared UI components (Toast)
+│   │   ├── pages/           # Home, auth, profile, appointment, and patient pages
+│   │   ├── App.jsx          # React app shell and client-side routes
+│   │   ├── index.css        # Global React app styles
 │   │   └── main.jsx         # React entry point
-│   └── package.json
-├── controllers/             # Express route handlers
-│   ├── apiController.js
-│   ├── apptController.js
-│   ├── mainController.js
-│   ├── userController.js
-│   └── watchController.js
-├── middlewares/             # Express middleware
-│   ├── auth.js
-│   ├── rateLimiters.js
-│   └── validator.js
-├── models/                  # Mongoose/MongoDB models
-│   ├── patient.js
-│   ├── trade.js
-│   ├── user.js
-│   └── watch.js
-├── routes/                  # Express route definitions
-│   ├── apiRoutes.js
-│   ├── apptRoutes.js
-│   ├── mainRoutes.js
-│   ├── patientRoutes.js
-│   ├── userRoutes.js
-│   └── watchRoutes.js
-├── views/                   # EJS templates
-│   ├── appt/
-│   ├── patient/
-│   ├── user/
-│   └── partials/
-├── public/                  # Static assets
-├── app.js                   # Main Express server entry point
-├── createEMRS.sql           # MySQL database schema and seed data
-└── package.json             # Root dependencies
+│   ├── index.html           # Vite HTML entry point
+│   ├── vite.config.js       # Vite config and /api development proxy
+│   └── package.json         # React/Vite dependencies and scripts
+├── controllers/
+│   ├── apiController.js     # Active JSON API handlers
+│   └── ...                  # Legacy server-rendered controllers (not mounted)
+├── middlewares/             # Express auth, validation, and rate-limit middleware
+├── models/                  # Mongoose models (appointment, patient, user, watch)
+├── routes/
+│   ├── apiRoutes.js         # Active Express routes, mounted at /api
+│   └── ...                  # Legacy server-rendered routes (not mounted)
+├── public/                  # Legacy static assets; React app uses client/src styles
+├── app.js                   # Express server, session setup, API and SPA delivery
+├── EMRSfunctionScripts.sql  # Legacy SQL utility scripts
+├── createEMRS.sql           # Legacy SQL schema and seed data
+└── package.json             # Backend dependencies and root scripts
 ```
 
-## Database Schema
+The EJS templates have been removed. Express mounts only the JSON API router; React Router owns the application pages in both development and production. Legacy route/controller files and `public/` assets are retained in the repository but are not mounted by the active server.
 
-The MySQL database (`emrs`) includes the following tables:
+## Database
 
-| Table | Description |
-|-------|-------------|
-| `patients` | Patient personal information and insurance |
-| `doctors` | Doctor information with specialty and facility |
-| `facilities` | Clinic locations (Durham, Raleigh) |
-| `appointments` | Scheduled appointments linking patients to doctors |
-| `meds` | Available medications with pricing |
-| `healthRecords` | Visit notes, diagnoses, and status |
-| `prescriptions` | Medication prescriptions linked to visits |
-| `services` | Billable services (tests, exams, labs) |
-| `orders` | Service orders placed by doctors |
-| `invoices` | Billing and payment tracking |
+The active server uses MongoDB database `emrs` through Mongoose. MongoDB stores users, appointments, patients, watches, and session data. The SQL files in the repository are legacy scripts and are not used by the current Express application.
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js (v14+)
-- MySQL (v5.7+)
+- Node.js
+- MongoDB
 
 ### Database Setup
 
-1. Create the database:
-```bash
-mysql -u root -p < createEMRS.sql
-```
+Start MongoDB locally and ensure `mongodb://localhost:27017/emrs` is reachable.
 
 ### Backend Setup
 
@@ -137,30 +102,22 @@ npm start
 ## API Endpoints
 
 ### Authentication
-- `POST /users/login` - User login
-- `GET /users/logout` - User logout
-
-### Patients
-- `GET /patients` - List all patients
-- `GET /patients/:id` - Get patient details
-- `POST /patients` - Create new patient
+- `POST /api/auth/signup` - Create an account
+- `POST /api/auth/login` - Log in
+- `POST /api/auth/logout` - Log out
+- `GET /api/users/me` - Get the current session user
 
 ### Appointments
-- `GET /appointments` - List appointments
-- `POST /appointments` - Create appointment
-- `PUT /appointments/:id` - Update appointment
-- `DELETE /appointments/:id` - Cancel appointment
+- `GET /api/my/appts` - List the current user's appointments (requires login)
+- `GET /api/appts` - List all appointments (receptionist only)
+- `GET /api/appts/:id` - Get appointment details
+- `POST /api/appts` - Create an appointment (requires login)
+- `PUT /api/appts/:id` - Update an appointment (creator or receptionist)
+- `DELETE /api/appts/:id` - Delete an upcoming appointment (creator or receptionist)
 
-### Health Records
-- `GET /health-records/:patientId` - Get patient health history
-- `POST /health-records` - Add new health record
-
-### Prescriptions
-- `POST /prescriptions` - Create prescription
-
-### API JSON Endpoints
-- `GET /api/patients` - JSON API for patient data
-- `GET /api/doctors` - JSON API for doctor data
+### Patients
+- `GET /api/patients` - List patients
+- `GET /api/patients/:id` - Get patient details
 
 ## Routes
 
@@ -168,9 +125,14 @@ npm start
 |------|------------|-------------|
 | `/` | Home | Dashboard/Home page |
 | `/login` | Login | User authentication |
+| `/signup` | Signup | Create an account |
 | `/profile` | Profile | User profile page |
-| `/appts` | Appts | Appointment management |
-| `/patients` | Patients | Patient list and details |
+| `/appts` | Appts | All appointments (receptionist only) |
+| `/appts/new` | ApptNew | Create an appointment |
+| `/appts/:id` | ApptDetail | Appointment details |
+| `/appts/:id/edit` | ApptEdit | Edit an appointment |
+| `/patients` | Patients | Patient list |
+| `/patients/:id` | PatientDetail | Patient details |
 
 ## Security Features
 
