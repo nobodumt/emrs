@@ -31,7 +31,7 @@ emrs-react/
 │   ├── src/
 │   │   ├── components/      # Shared UI components (Toast)
 │   │   ├── pages/           # Home, auth, profile, appointment, and patient pages
-│   │   ├── App.jsx          # React app shell and client-side routes
+│   │   ├── AppShell.jsx     # React app shell and client-side routes
 │   │   ├── index.css        # Global React app styles
 │   │   └── main.jsx         # React entry point
 │   ├── index.html           # Vite HTML entry point

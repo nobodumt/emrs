@@ -1,54 +1,43 @@
-## Repo Quickstart for AI coding agents
+## Repository Quickstart for AI Coding Agents
 
-This repository is a small Express/EJS web app backed by MongoDB (Mongoose). The goal of this file is to give AI coding agents the concrete, discoverable knowledge needed to be immediately productive here.
+This project is a React single-page application served by Vite in development and by Express in production. Express provides the JSON API and session authentication; EJS templates have been removed.
 
-### Big picture
-- **Server:** `app.js` — Express app, EJS views, static files in `public/`.
-- **Data:** Primary persistence is MongoDB (Mongoose models in `models/`). `package.json` includes `mysql` but Mongo is the current DB.
-- **Auth/session:** `express-session` with `connect-mongo` storing sessions in MongoDB (see `app.js` session store). Agents should assume `req.session.user` stores the logged-in user's Mongo ObjectId.
-- **Views:** EJS templates in `views/` with partials under `views/partials`.
-- **Routing & controllers:** Route definitions live in `routes/` and delegate to controllers in `controllers/` (pattern: `routes/XRoutes.js` -> `controllers/XController.js`).
+### Architecture
+- **Frontend:** `client/` contains the React 18/Vite app. Page components are in `client/src/pages/`, shared UI components in `client/src/components/`, routes and navigation in `client/src/AppShell.jsx`, and global styling in `client/src/index.css`.
+- **Backend:** `app.js` connects to MongoDB, configures sessions, mounts the API router at `/api`, and serves the React build for non-API requests in production.
+- **API:** Active route definitions are in `routes/apiRoutes.js`; handlers are in `controllers/apiController.js`.
+- **Persistence:** Mongoose models are in `models/`. MongoDB database URL is `mongodb://localhost:27017/emrs`.
+- **Sessions:** `express-session` uses `connect-mongo`; `req.session.user` stores the authenticated user's MongoDB ObjectId.
+- **Legacy files:** `routes/apptRoutes.js`, `routes/mainRoutes.js`, `routes/userRoutes.js`, `routes/watchRoutes.js`, their legacy controllers, and `public/` assets may remain in the repository, but `app.js` does not mount or serve them. Do not add React page routing through these legacy modules. SQL scripts are also legacy and are not used by the active app.
 
-### Key files to inspect
-- [app.js](app.js) — app bootstrap, DB connection string: `mongodb://localhost:27017/emrs`, session setup, error-handling middleware.
-- [package.json](package.json) — dependency list and scripts (no test script provided).
-- [routes/](routes/) — route wiring and middleware usage (e.g., `userRoutes.js`).
-- [controllers/](controllers/) — request handlers and view rendering patterns (use of `req.session`, `req.flash`, and `res.render`).
-- [models/](models/) — Mongoose schemas, model methods (see `models/user.js` for pre-save bcrypt and `comparePassword`).
-- [middlewares/validator.js](middlewares/validator.js) — validation chains and `validateResult` pattern used across routes.
+### Key files
+- `app.js` — MongoDB/session setup, API mounting, production React SPA fallback, and API error responses.
+- `client/src/AppShell.jsx` — React Router page routes, top-level layout, and authentication-aware navigation. This is the React shell; `app.js` is the Express server.
+- `client/src/pages/` — Home, Login, Signup, Profile, appointment, and patient screens.
+- `client/vite.config.js` — development server proxies `/api` to Express; React Router owns page URLs.
+- `routes/apiRoutes.js` and `controllers/apiController.js` — active JSON API.
+- `middlewares/auth.js` — authentication, appointment ownership, receptionist/admin authorization, and delete status checks.
+- `models/appointment.js`, `models/patient.js`, `models/user.js`, `models/watch.js` — active Mongoose models. `models/trade.js` is a legacy compatibility alias; avoid introducing new imports from it.
+- `package.json` — backend scripts; `client/package.json` — frontend scripts.
 
-### Project-specific conventions and patterns
-- Session identity: `req.session.user` holds the logged-in user's `_id`. Controllers commonly read `let id = req.session.user` and use Mongoose `findById(id)`.
-- Flash messages: `req.flash('success'|'error', ...)` are used and exposed to views via a middleware in `app.js` (`res.locals.successMessages`, `res.locals.errorMessages`).
-- Validation: Routes call `validate*` middleware from `middlewares/validator.js` and then `validateResult` to add errors to flash and `redirect('back')` on validation failure.
-- Authorization: Use middleware from `middlewares/auth.js` (`isGuest`, `isLoggedIn`, `isAdmin`, `isCreator`). Follow the same pattern when adding new protected routes.
-- Naming/legacy: Several modules retain historical names — e.g., controllers/models reference `trade` but routes are now `appts`. Check controller comments and filenames before renaming.
+### API conventions and access rules
+- React pages should call `/api/...` endpoints and use React Router `<Link>`/navigation for internal page navigation. Avoid plain links to server page routes.
+- Auth endpoints: `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`; current user: `GET /api/users/me`.
+- `GET /api/my/appts` requires login and returns the signed-in user's appointments.
+- `GET /api/appts` is restricted to the receptionist/admin (`isAdmin` in `middlewares/auth.js`).
+- Appointment update and delete permissions are enforced server-side. The creator or receptionist can edit; only upcoming appointments can be deleted, by the creator or receptionist.
+- Patient JSON endpoints are `GET /api/patients` and `GET /api/patients/:id`.
+- API handlers should return JSON errors with appropriate HTTP status codes. Do not use `res.render`, EJS, or flash-message redirects for new API behavior.
+- Keep session identity and authorization checks on the server; client-side visibility checks are only for UX and do not replace middleware.
 
-### Error & response conventions
-- Errors are propagated via `next(err)` with `err.status` set (404/400/401/429/500). Final handler renders `views/error.ejs` (see `app.js`).
-- Validation errors are translated to flash messages and route back to the origin with `res.redirect('back')`.
+### Run and validate
+- Start local MongoDB and ensure `mongodb://localhost:27017/emrs` is reachable.
+- Backend: run `npm install` once, then `npm start` from the repository root (Express listens on port 8000).
+- Frontend development: run `npm install` once in `client/`, then `npm run dev` from `client/` (Vite usually listens on port 5173 and proxies `/api` to Express).
+- Production frontend build: run `npm run client:build` from the repository root, then `npm start`.
+- There is no configured automated test suite. Run `npm run client:build` after frontend changes and inspect diagnostics for touched files.
 
-### Run & debug notes (how to get the app running locally)
-- Start a local MongoDB instance and ensure `mongodb://localhost:27017/emrs` is reachable.
-- Start the app: `node app.js` (no npm start script). Expect the app to listen on port 8000 by default.
-- Static assets served from `public/`; templates in `views/`.
-
-### Common pitfalls to watch for (found in code)
-- `routes/mainRoutes.js` contains a likely typo: `router.get('patients/:id', ...)` — missing leading `/`. Fixing routes should be done carefully and validated by running the app.
-- `package.json` lists `mysql` though the code uses MongoDB — confirm before adding MySQL work.
-- Validation chains sometimes disable `.escape()` for fields that accept apostrophes (see `validateAppointment`). Follow existing rationale.
-
-### How to add code (explicit examples)
-- Add route: create `routes/fooRoutes.js` and corresponding `controllers/fooController.js`, then mount in `app.js` like existing routes (`app.use('/foo', fooRoutes)`).
-- Use session and flashes: set `req.session.user = user._id` on login; then `req.flash('success', '...')` and redirect. Views already expect `res.locals.user`, `res.locals.successMessages`, `res.locals.errorMessages`.
-- Add validation: add a validator chain in `middlewares/validator.js` and reference it in the route before the controller, then call `validateResult`.
-
-### External integrations & assumptions
-- Local MongoDB required for development. Session store uses the same Mongo instance via `connect-mongo`.
-- No automated tests or CI scripts detected — agents should avoid assuming test runners exist.
-
-### What to avoid changing without checking runtime
-- DB connection string and session store — changing these impacts all auth and session behavior.
-- Model names / field names — controllers and views expect current schema shapes (e.g., `user.firstName`).
-
-If anything above is unclear or you want the file to emphasize a particular workflow (testing, CI, refactor rules), tell me which sections to expand or revise.
+### Important constraints
+- Do not change the MongoDB URL, session store, or cookie behavior without checking login and session flows.
+- Preserve existing model fields expected by the UI (for example `user.firstName`, and appointment `creator`, `status`, and display fields).
+- Do not reintroduce EJS templates, legacy server-rendered page routes, or `/users`, `/appts`, `/patients` backend page proxies. Express should serve the API at `/api`; React/Vite owns page URLs.
