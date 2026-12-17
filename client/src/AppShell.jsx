@@ -20,7 +20,7 @@ function NotAuthorized(){
   )
 }
 
-export default function App(){
+export default function AppShell(){
   const [user, setUser] = useState(null)
   const [messages, setMessages] = useState({success: [], error: []})
   const nav = useNavigate()
