@@ -16,6 +16,6 @@ router.get('/page1', controller.page1);
 router.get('/patients', isLoggedIn, controller.patients);
 
 //GET /patients/:id: send details of patient identified by id
-router.get('patients/:id', isLoggedIn, controller.showPatient);
+router.get('/patients/:id', isLoggedIn, controller.showPatient);
 
 module.exports = router;

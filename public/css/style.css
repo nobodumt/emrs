@@ -46,6 +46,28 @@ article {
     padding-bottom: 80px;*/
 }
 
+.patient-details {
+    margin-left: 0;
+}
+
+.patient-detail {
+    margin-bottom: 5px;
+}
+
+.patient-detail dt,
+.patient-detail dd {
+    display: inline;
+    margin: 0;
+}
+
+.patient-detail dt {
+    font-weight: 600;
+}
+
+.patient-detail dt::after {
+    content: ": ";
+}
+
 section {
     padding: 10px;
 }

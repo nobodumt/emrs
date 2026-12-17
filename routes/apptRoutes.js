@@ -5,7 +5,7 @@ const{validateId, validateAppointment} = require('../middlewares/validator');
 const router = express.Router();
 
 // GET /appts: send all appointments to the user (previously /trades)
-router.get('/', isLoggedIn, /*isAdmin,*/ controller.index);
+router.get('/', isLoggedIn, isAdmin, controller.index);
 
 // GET /appts/newAppt: send html form for creating new appointment (previously /trades/newTrade)
 router.get('/newAppt', isLoggedIn, controller.new);
