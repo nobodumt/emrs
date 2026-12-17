@@ -62,6 +62,14 @@ exports.login = (req, res) => {
     });
 };
 
+exports.logout = (req, res, next) => {
+    req.session.destroy(err => {
+        if(err) return next(err);
+        res.clearCookie('connect.sid');
+        res.json({ message: 'Logged out successfully' });
+    });
+};
+
 exports.me = (req, res) => {
     if(!req.session.user) {
         return res.status(401).json({ error: 'Not authenticated' });
@@ -109,9 +117,6 @@ exports.apptUpdate = (req, res) => {
     Appointment.findById(req.params.id)
     .then(trade => {
         if(!trade) return res.status(404).json({ error: 'Not found' });
-        if(trade.creator.toString() !== req.session.user.toString()) {
-            return res.status(403).json({ error: 'Not authorized' });
-        }
         Object.assign(trade, req.body);
         return trade.save();
     })

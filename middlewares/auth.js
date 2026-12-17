@@ -41,6 +41,24 @@ exports.isCreator = (req, res, next) =>{
     .catch(err=>next(err));
 };
 
+exports.isAppointmentCreatorOrAdmin = (req, res, next) => {
+    Appointment.findById(req.params.id)
+    .then(appointment => {
+        if(!appointment) {
+            return res.status(404).json({ error: 'Appointment not found' });
+        }
+
+        const currentUserId = String(req.session.user || '');
+        const creatorId = String(appointment.creator || '');
+        if(currentUserId && (currentUserId === creatorId || currentUserId === String(adminId))) {
+            return next();
+        }
+
+        return res.status(403).json({ error: 'Not authorized to edit this appointment' });
+    })
+    .catch(next);
+};
+
 exports.isCreatorOrAdmin = (req, res, next) => {
     Appointment.findById(req.params.id)
     .then(appointment => {

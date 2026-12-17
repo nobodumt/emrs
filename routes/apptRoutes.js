@@ -1,6 +1,6 @@
 const express = require('express');
 const controller = require('../controllers/apptController');
-const {isLoggedIn, isCreator, isAdmin, isUpcomingAppointment} = require('../middlewares/auth');
+const {isLoggedIn, isCreator, isAdmin, isUpcomingAppointment, isAppointmentCreatorOrAdmin} = require('../middlewares/auth');
 const{validateId, validateAppointment} = require('../middlewares/validator');
 const router = express.Router();
 
@@ -17,10 +17,10 @@ router.post('/', isLoggedIn, validateAppointment, controller.create);
 router.get('/:id', validateId, controller.show);
 
 // GET /appts/:id/edit: send html form for editing an existing appointment (previously /trades/:id/edit)
-router.get('/:id/edit', validateId, isLoggedIn, isCreator, controller.edit);
+router.get('/:id/edit', validateId, isLoggedIn, isAppointmentCreatorOrAdmin, controller.edit);
 
 //PUT /appts/:id: update the appointment identified by id (previously /trades/:id)
-router.put('/:id', validateId, isLoggedIn, isCreator, validateAppointment, controller.update);
+router.put('/:id', validateId, isLoggedIn, isAppointmentCreatorOrAdmin, validateAppointment, controller.update);
 
 //DELETE /appts/:id, delete the appointment identified by id (previously /trades/:id)
 router.delete('/:id', validateId, isLoggedIn, isCreator, isUpcomingAppointment, controller.delete);
