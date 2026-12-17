@@ -12,6 +12,8 @@ export default function ApptEdit() {
   const [status, setStatus] = useState('')
   const [details, setDetails] = useState('')
   const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     fetch(`/api/appts/${id}`).then(r => r.json()).then(t => {
@@ -28,13 +30,24 @@ export default function ApptEdit() {
 
   const submit = async e => {
     e.preventDefault()
-    const res = await fetch(`/api/appts/${id}`, {
-      method: 'PUT',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({name, category, size, color, status, details})
-    })
-    if(res.ok) {
-      nav(`/appts/${id}`)
+    setSaving(true)
+    setError('')
+    try {
+      const res = await fetch(`/api/appts/${id}`, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({name, category, size, color, status, details})
+      })
+      const data = await res.json().catch(()=>({}))
+      if(res.ok) {
+        nav(`/appts/${id}`)
+      } else {
+        setError(data.error || 'Failed to save appointment')
+      }
+    } catch(err) {
+      setError('Network error while saving appointment')
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -44,6 +57,7 @@ export default function ApptEdit() {
   return (
     <article>
       <h2>Edit Appointment</h2>
+      {error && <p role="alert" style={{color:'#b91c1c'}}>{error}</p>}
       <form onSubmit={submit}>
         <label htmlFor="category">Physician/PA</label><br />
         <select id="category" value={category} onChange={e=>setCategory(e.target.value)} required>
@@ -70,7 +84,7 @@ export default function ApptEdit() {
         <label htmlFor="description">Description/Notes:</label><br />
         <textarea id="description" value={details} onChange={e=>setDetails(e.target.value)} rows="15" placeholder="Enter in any patient and appointment notes & details here" required minLength="10"></textarea><br /><br />
         
-        <button type="submit">Save Appointment</button>
+        <button type="submit" disabled={saving}>{saving ? 'Saving...' : 'Save Appointment'}</button>
       </form>
     </article>
   )

@@ -94,7 +94,7 @@ export default function App(){
       </main>
 
       <footer style={{marginTop:'auto', background:'white', borderTop:'1px solid #e5e7eb', padding:'30px', textAlign:'center', color:'#666', fontSize:14}}>
-        <p>©2023 Novocare Inc. All rights reserved.</p>
+        <p>©2026 Novocare Inc. All rights reserved.</p>
       </footer>
     </div>
   )
