@@ -52,7 +52,7 @@ emrs-react/
 └── package.json             # Backend dependencies and root scripts
 ```
 
-The EJS templates have been removed. Express mounts only the JSON API router; React Router owns the application pages in both development and production. Legacy route/controller files and `public/` assets are retained in the repository but are not mounted by the active server.
+Express mounts only the JSON API router; React Router owns the application pages in both development and production.
 
 ## Database
 
