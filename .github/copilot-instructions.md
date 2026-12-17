@@ -17,7 +17,7 @@ This project is a React single-page application served by Vite in development an
 - `client/vite.config.js` — development server proxies `/api` to Express; React Router owns page URLs.
 - `routes/apiRoutes.js` and `controllers/apiController.js` — active JSON API.
 - `middlewares/auth.js` — authentication, appointment ownership, receptionist/admin authorization, and delete status checks.
-- `models/appointment.js`, `models/patient.js`, `models/user.js`, `models/watch.js` — active Mongoose models. `models/trade.js` is a legacy compatibility alias; avoid introducing new imports from it.
+- `models/appointment.js`, `models/patient.js`, `models/user.js`, `models/watch.js` — active Mongoose models. Use `models/appointment.js` for appointment data.
 - `package.json` — backend scripts; `client/package.json` — frontend scripts.
 
 ### API conventions and access rules
