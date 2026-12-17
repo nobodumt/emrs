@@ -23,7 +23,7 @@ export default function PatientDetail() {
         <tbody>
           <tr>
             <td><strong>ID:</strong></td>
-            <td>{patient.num_id}</td>
+            <td>{patient.id}</td>
           </tr>
           <tr>
             <td><strong>Sex:</strong></td>
