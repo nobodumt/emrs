@@ -40,6 +40,47 @@ exports.isCreator = (req, res, next) =>{
     })
     .catch(err=>next(err));
 };
+
+exports.isCreatorOrAdmin = (req, res, next) => {
+    Appointment.findById(req.params.id)
+    .then(appointment => {
+        if(!appointment) {
+            return res.status(404).json({ error: 'Appointment not found' });
+        }
+
+        if(appointment.status !== 'Upcoming') {
+            return res.status(403).json({ error: 'Only upcoming appointments can be deleted' });
+        }
+
+        const currentUserId = String(req.session.user || '');
+        const creatorId = String(appointment.creator || '');
+        if(currentUserId && (currentUserId === creatorId || currentUserId === String(adminId))) {
+            return next();
+        }
+
+        return res.status(403).json({ error: 'Not authorized to delete this appointment' });
+    })
+    .catch(next);
+};
+
+exports.isUpcomingAppointment = (req, res, next) => {
+    Appointment.findById(req.params.id)
+    .then(appointment => {
+        if(!appointment) {
+            const err = new Error('Appointment not found');
+            err.status = 404;
+            return next(err);
+        }
+        if(appointment.status !== 'Upcoming') {
+            const err = new Error('Only upcoming appointments can be deleted');
+            err.status = 403;
+            return next(err);
+        }
+        next();
+    })
+    .catch(next);
+};
+
 // ensures the user account is an administrative account like the receptionist's account for instance
 exports.isAdmin = (req, res, next)=> {
     const current = String(req.session.user || '')

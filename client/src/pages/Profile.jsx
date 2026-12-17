@@ -10,18 +10,36 @@ export default function Profile(){
   const location = useLocation()
 
   useEffect(()=>{
-    Promise.all([
-      fetch('/api/users/me').then(r => r.ok ? r.json() : null),
-      fetch('/api/appts').then(r => r.json())
-    ]).then(([u, t]) => {
-      setUser(u)
-      setAppointments(t.filter(trade => {
-        if(!u) return false
-        const cid = trade?.creator?._id || trade?.creator
-        return cid && String(cid) === String(u._id)
-      }))
-      setLoading(false)
-    }).catch(()=> {setUser(null); setLoading(false)})
+    let active = true
+
+    const loadProfile = async () => {
+      try {
+        const userResponse = await fetch('/api/users/me', { credentials: 'same-origin' })
+        if(!userResponse.ok) {
+          if(active) setUser(null)
+          return
+        }
+
+        const currentUser = await userResponse.json()
+        if(active) setUser(currentUser)
+
+        const appointmentsResponse = await fetch('/api/my/appts', { credentials: 'same-origin' })
+        if(!appointmentsResponse.ok) {
+          if(active) setAppointments([])
+          return
+        }
+
+        const userAppointments = await appointmentsResponse.json()
+        if(active) setAppointments(Array.isArray(userAppointments) ? userAppointments : [])
+      } catch(err) {
+        if(active) setAppointments([])
+      } finally {
+        if(active) setLoading(false)
+      }
+    }
+
+    loadProfile()
+    return () => { active = false }
   },[])
 
   useEffect(()=>{
@@ -48,7 +66,7 @@ export default function Profile(){
   }
 
   if(loading) return <div>Loading...</div>
-  if(!user) return <div>Please log in to view your profile.</div>
+  if(!user) return <div>Please log in to view your dashboard.</div>
 
   const upcoming = appointments.filter(t => t.status === 'Upcoming')
   const inProgress = appointments.filter(t => t.status === 'In Progress')
@@ -147,7 +165,9 @@ export default function Profile(){
                 <tr key={trade._id} style={{borderBottom:'1px solid #eee'}}>
                   <td style={{padding:8}}><Link to={`/appts/${trade._id}`}>{trade.name}</Link></td>
                   <td style={{padding:8}}>{trade.size}</td>
-                  <td style={{padding:8}}><Link to={`/appts/${trade._id}/edit`}><button>Edit</button></Link></td>
+                  <td style={{padding:8}}>
+                    <Link to={`/appts/${trade._id}/edit`}><button>Edit</button></Link>
+                  </td>
                 </tr>
               ))}
             </tbody>

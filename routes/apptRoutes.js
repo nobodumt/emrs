@@ -1,6 +1,6 @@
 const express = require('express');
 const controller = require('../controllers/apptController');
-const {isLoggedIn, isCreator, isAdmin} = require('../middlewares/auth');
+const {isLoggedIn, isCreator, isAdmin, isUpcomingAppointment} = require('../middlewares/auth');
 const{validateId, validateAppointment} = require('../middlewares/validator');
 const router = express.Router();
 
@@ -23,7 +23,7 @@ router.get('/:id/edit', validateId, isLoggedIn, isCreator, controller.edit);
 router.put('/:id', validateId, isLoggedIn, isCreator, validateAppointment, controller.update);
 
 //DELETE /appts/:id, delete the appointment identified by id (previously /trades/:id)
-router.delete('/:id', validateId, isLoggedIn, isCreator, controller.delete);
+router.delete('/:id', validateId, isLoggedIn, isCreator, isUpcomingAppointment, controller.delete);
 
 //GET /trades/:id/trade: send info for user to initiate a trade for the item
 // router.get('/:id/trade', validateId, isLoggedIn, controller.trading);

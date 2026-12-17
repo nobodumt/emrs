@@ -1,11 +1,12 @@
 import React, {useEffect, useState} from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
+import Toast from '../components/Toast'
 
 export default function Appts(){
   const [appts, setAppts] = useState([])
   const [loading, setLoading] = useState(true)
   const [forbidden, setForbidden] = useState(false)
-  const navigate = useNavigate()
+  const [toast, setToast] = useState(null)
 
   useEffect(()=>{
     fetch('/api/appts').then(r=>{
@@ -21,6 +22,22 @@ export default function Appts(){
     }).then(data => { if(data){ setAppts(data) } setLoading(false) }).catch(()=>{setAppts([]); setLoading(false)})
   },[])
 
+  const handleDelete = async id => {
+    if(!window.confirm('Are you sure you want to delete this appointment?')) return
+    try {
+      const response = await fetch(`/api/appts/${id}`, { method: 'DELETE' })
+      if(!response.ok) {
+        const data = await response.json().catch(()=>({}))
+        alert(data.error || 'Failed to delete appointment')
+        return
+      }
+      setAppts(current => current.filter(appointment => appointment._id !== id))
+      setToast('Appointment deleted')
+    } catch(err) {
+      alert('Network error while deleting appointment')
+    }
+  }
+
   if(loading) return <div>Loading...</div>
   if(forbidden) return <div>You are not authorized to view this page.</div>
 
@@ -29,6 +46,7 @@ export default function Appts(){
   const past = appts.filter(a => a.status === 'Completed')
 
   return (
+    <>
     <article>
       <h1>All Appointments</h1>
       
@@ -48,7 +66,9 @@ export default function Appts(){
                 <tr key={trade._id} style={{borderBottom:'1px solid #eee'}}>
                   <td style={{padding:8}}><Link to={`/appts/${trade._id}`}>{trade.name}</Link></td>
                   <td style={{padding:8}}>{trade.size}</td>
-                  <td style={{padding:8}}><Link to={`/appts/${trade._id}/edit`}><button>Edit</button></Link></td>
+                  <td style={{padding:8}}>
+                    <Link to={`/appts/${trade._id}/edit`}><button>Edit</button></Link>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -77,7 +97,7 @@ export default function Appts(){
                   <td style={{padding:8}}>
                     <Link to={`/appts/${trade._id}/edit`}><button>Edit</button></Link>
                     <button style={{marginLeft:5}}>Start</button>
-                    <button style={{marginLeft:5}}>Delete</button>
+                    <button style={{marginLeft:5}} onClick={() => handleDelete(trade._id)}>Delete</button>
                   </td>
                 </tr>
               ))}
@@ -104,7 +124,9 @@ export default function Appts(){
                 <tr key={trade._id} style={{borderBottom:'1px solid #eee'}}>
                   <td style={{padding:8}}><Link to={`/appts/${trade._id}`}>{trade.name}</Link></td>
                   <td style={{padding:8}}>{trade.size}</td>
-                  <td style={{padding:8}}><Link to={`/appts/${trade._id}/edit`}><button>Edit</button></Link></td>
+                  <td style={{padding:8}}>
+                    <Link to={`/appts/${trade._id}/edit`}><button>Edit</button></Link>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -114,5 +136,7 @@ export default function Appts(){
         )}
       </section>
     </article>
+    {toast && <Toast message={toast} onClose={() => setToast(null)} />}
+    </>
   )
 }

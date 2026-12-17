@@ -1,6 +1,9 @@
 const User = require('../models/user');
 const Appointment = require('../models/appointment');
 const Patient = require('../models/patient');
+const mongoose = require('mongoose');
+
+const findAppointments = (filter = {}) => Appointment.find(filter).lean();
 
 exports.signup = (req, res) => {
     const { firstName, lastName, email, password } = req.body;
@@ -69,8 +72,16 @@ exports.me = (req, res) => {
 };
 
 exports.apptsIndex = (req, res) => {
-    Appointment.find()
-    .then(trades => res.json(trades))
+    findAppointments()
+    .then(appointments => res.json(appointments))
+    .catch(err => res.status(500).json({ error: err.message }));
+};
+
+exports.myAppts = (req, res) => {
+    const creatorId = new mongoose.Types.ObjectId(String(req.session.user));
+    const creatorFilter = { creator: { $in: [creatorId, String(creatorId)] } };
+    findAppointments(creatorFilter)
+    .then(appointments => res.json(appointments))
     .catch(err => res.status(500).json({ error: err.message }));
 };
 
@@ -112,14 +123,7 @@ exports.apptUpdate = (req, res) => {
 };
 
 exports.apptDelete = (req, res) => {
-    Appointment.findById(req.params.id)
-    .then(trade => {
-        if(!trade) return res.status(404).json({ error: 'Not found' });
-        if(trade.creator.toString() !== req.session.user.toString()) {
-            return res.status(403).json({ error: 'Not authorized' });
-        }
-        return Appointment.findByIdAndDelete(req.params.id);
-    })
+    Appointment.findByIdAndDelete(req.params.id)
     .then(() => res.json({ deleted: true }))
     .catch(err => res.status(500).json({ error: err.message }));
 };
