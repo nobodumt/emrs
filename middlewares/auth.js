@@ -2,30 +2,20 @@ const Appointment = require('../models/appointment');
 var ObjectId = require('bson').ObjectId;
 var adminId = new ObjectId('6455b94454180c4f048fae5d');
 
-exports.isGuest = (req, res, next)=> {
-    if(!req.session.user) {
-        return next();
-    } else {
-        req.flash('error', 'You are logged in already');
-        return res.redirect('/users/profile');
-    }
-};
-
 exports.isLoggedIn = (req, res, next)=> {
     if(req.session.user) {
         return next();
-    } else {
-        req.flash('error', 'You need to login first');
-        return res.redirect('/users/login');
     }
+
+    return res.status(401).json({ error: 'Authentication required' });
 };
 
 exports.isCreator = (req, res, next) =>{
     let id = req.params.id;
     Appointment.findById(id)
-    .then(trade=>{
-        if(trade) {
-            if(trade.creator == req.session.user) {
+    .then(appointment=>{
+        if(appointment) {
+            if(appointment.creator == req.session.user) {
                 return next();
             } else {
                 let err = new Error('Unauthorized access for this resource');

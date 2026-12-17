@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom'
+import { Routes, Route, Link, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
@@ -22,13 +22,21 @@ function NotAuthorized(){
 
 export default function AppShell(){
   const [user, setUser] = useState(null)
+  const [authLoading, setAuthLoading] = useState(true)
   const [messages, setMessages] = useState({success: [], error: []})
   const nav = useNavigate()
   const location = useLocation()
   const ADMIN_ID = '6455b94454180c4f048fae5d'
 
-  const fetchUser = () => {
-    fetch('/api/users/me').then(r => r.ok ? r.json() : null).then(setUser).catch(() => setUser(null))
+  const fetchUser = async () => {
+    try {
+      const response = await fetch('/api/users/me', { credentials: 'same-origin' })
+      setUser(response.ok ? await response.json() : null)
+    } catch {
+      setUser(null)
+    } finally {
+      setAuthLoading(false)
+    }
   }
 
   useEffect(() => {
@@ -88,7 +96,13 @@ export default function AppShell(){
           <Route path="/signup" element={<Signup/>} />
           <Route path="/profile" element={<Profile/>} />
           <Route path="/appts" element={user && String(user._id) === ADMIN_ID ? <Appts/> : <NotAuthorized/>} />
-          <Route path="/appts/new" element={<ApptNew/>} />
+          <Route path="/appts/new" element={
+            authLoading
+              ? <div>Checking login...</div>
+              : user
+                ? <ApptNew/>
+                : <Navigate to="/login" replace state={{ from: location }} />
+          } />
           <Route path="/appts/:id/edit" element={<ApptEdit/>} />
           <Route path="/appts/:id" element={<ApptDetail/>} />
           <Route path="/patients" element={<Patients/>} />
