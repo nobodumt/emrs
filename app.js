@@ -1,24 +1,19 @@
 const express = require('express');
+const path = require('path');
 const morgan = require("morgan");
-const apptRoutes = require('./routes/apptRoutes');
-const mainRoutes = require('./routes/mainRoutes');
-const userRoutes = require('./routes/userRoutes');
-const watchRoutes = require('./routes/watchRoutes');
-//const patientRoutes = require('./routes/patientRoutes');
+const apiRoutes = require('./routes/apiRoutes');
 const methodOverride = require('method-override');
 const mongoose = require('mongoose');
-const mysql = require('mysql');
 const session = require('express-session');
-const mongoStore = require('connect-mongo');
+const MongoStore = require('connect-mongo').default;
 const flash = require('connect-flash');
 
 const app = express();
 
 let port = 8000;
 let host = 'localhost';
-app.set('view engine', 'ejs');
 
-mongoose.connect('mongodb://localhost:27017/emrs', {useNewUrlParser: true, useUnifiedTopology: true, useCreateIndex: true})
+mongoose.connect('mongodb://localhost:27017/emrs')
 .then(()=>{
     app.listen(port, host, () => {
         console.log('Server is running on port', port);
@@ -26,8 +21,8 @@ mongoose.connect('mongodb://localhost:27017/emrs', {useNewUrlParser: true, useUn
 })
 .catch(err=>console.log(err.message));
 
-app.use(express.static('public'));
 app.use(express.urlencoded({extended: true}));
+app.use(express.json());
 app.use(morgan('tiny'));
 app.use(methodOverride('_method'));
 
@@ -37,7 +32,7 @@ app.use(session({
     saveUninitialized: false,
     // cookie: for 1 hour
     cookie: {maxAge: 60*60*1000},
-    store: new mongoStore({mongoUrl: 'mongodb://localhost:27017/emrs'})
+    store: MongoStore.create({mongoUrl: 'mongodb://localhost:27017/emrs'})
 }));
 
 app.use(flash());
@@ -50,20 +45,34 @@ app.use((req, res, next)=>{
     next();
 });
 
-//set up routes
-app.use('/', mainRoutes);
-app.use('/appts', apptRoutes);
-app.use('/users', userRoutes);
-app.use('/watches', watchRoutes);
-//app.use('/patients', patientRoutes);
+// The React app owns all page routes; Express exposes only its JSON API.
+app.use('/api', apiRoutes);
+
+// Serve the React build in production. Every non-API URL is a React Router route.
+const clientDist = path.join(__dirname, 'client', 'dist');
+app.use(express.static(clientDist));
+app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api')) {
+        return next();
+    }
+    res.sendFile(path.join(clientDist, 'index.html'), err => {
+        if (err) next();
+    });
+});
 
 app.use((req, res, next) => {
+    if(req.path.startsWith('/api')) {
+        return res.status(404).json({ error: 'API route not found' });
+    }
     let err = new Error('The server cannot locate ' + req.url);
     err.status = 404;
     next(err);
 });
 
 app.use((err, req, res, next)=>{
+    if(req.path.startsWith('/api')) {
+        return res.status(err.status || 500).json({ error: err.message || 'Internal Server Error' });
+    }
     if(!err.status) {
         err.status = 500;
         next(err);
