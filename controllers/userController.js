@@ -1,5 +1,5 @@
 const model = require('../models/user');
-const Trade = require('../models/trade');
+const Appointment = require('../models/appointment');
 const Watch = require('../models/watch');
 
 // GET /users/new: sign up page
@@ -73,7 +73,7 @@ exports.loggedin = (req, res, next)=> {
 // GET /users/profile: show user's profile/dashboard page
 exports.profile = (req, res, next)=> {
     let id = req.session.user;
-    Promise.all([model.findById(id), Trade.find({creator: id}), Watch.find({watcher: id})]) 
+    Promise.all([model.findById(id), Appointment.find({creator: id}), Watch.find({watcher: id})]) 
     .then(results =>{
         const [user, trades, watches] = results;
         res.render('./user/profile', {user, trades, watches});

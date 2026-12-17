@@ -1,11 +1,11 @@
 const model = require('../models/watch');
-const Trade = require('../models/trade');
+const Appointment = require('../models/appointment');
 
 //POST /watches/:id: watch trade identified by id
 exports.watch = (req, res, next) => {
     //let trade = req.body;
     let id = req.params.id;
-    Trade.findById(id)
+        Appointment.findById(id)
     .then(trade=>{
         let watch = new model({
             watcher: req.session.user,

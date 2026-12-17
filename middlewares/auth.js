@@ -1,4 +1,4 @@
-const Trade = require('../models/trade');
+const Appointment = require('../models/appointment');
 var ObjectId = require('bson').ObjectId;
 var adminId = new ObjectId('6455b94454180c4f048fae5d');
 
@@ -22,7 +22,7 @@ exports.isLoggedIn = (req, res, next)=> {
 
 exports.isCreator = (req, res, next) =>{
     let id = req.params.id;
-    Trade.findById(id)
+    Appointment.findById(id)
     .then(trade=>{
         if(trade) {
             if(trade.creator == req.session.user) {
@@ -33,7 +33,7 @@ exports.isCreator = (req, res, next) =>{
                 return next(err);
             }
         } else {
-            let err = new Error('Cannot find a trade with id ' + req.params.id);
+            let err = new Error('Cannot find an appointment with id ' + req.params.id);
             err.status = 404;
             return next(err);
         }
@@ -42,11 +42,18 @@ exports.isCreator = (req, res, next) =>{
 };
 // ensures the user account is an administrative account like the receptionist's account for instance
 exports.isAdmin = (req, res, next)=> {
-    if(req.session.user/* == adminId*/) {
-        //print(req.session.user)
+    const current = String(req.session.user || '')
+    const adminStr = String(adminId)
+    if(current && current === adminStr) {
         return next();
-    } else {
-        req.flash('error', 'You are not authorized for access');
-        return res.redirect('back');
     }
+
+    // If request expects JSON (API), return 403 JSON, otherwise redirect with flash
+    const acceptsJson = req.get('accept') && req.get('accept').includes('application/json')
+    if(acceptsJson || req.path.startsWith('/api')) {
+        return res.status(403).json({ error: 'Not authorized' })
+    }
+
+    req.flash('error', 'You are not authorized for access');
+    return res.redirect('back');
 };
