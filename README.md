@@ -9,6 +9,10 @@ A full-stack web application for **NovoCare**, a primary care clinic. The curren
 - **Patient Browsing** - View the patient list and patient details
 - **User Authentication** - Session-based signup, login, and logout
 
+## Project guide and roadmap
+
+See [`PROJECT_GUIDE.html`](PROJECT_GUIDE.html) for the visual project overview, architecture, functionality, sprint roadmap, and proposed backlog ideas. The guide is a standalone HTML document and can be opened directly in a browser.
+
 ## Tech Stack
 
 ### Backend
