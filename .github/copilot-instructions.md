@@ -27,6 +27,9 @@ This project is a React single-page application served by Vite in development an
 - `GET /api/appts` is restricted to the receptionist/admin (`isAdmin` in `middlewares/auth.js`).
 - Appointment update and delete permissions are enforced server-side. The creator or receptionist can edit; only upcoming appointments can be deleted, by the creator or receptionist.
 - Patient JSON endpoints are `GET /api/patients` and `GET /api/patients/:id`.
+- Current implementation note for roadmap work: `GET /api/appts/:id` and both patient GET endpoints currently have no `isLoggedIn` middleware. Keep frontend route guards and API authorization aligned; hiding links or protecting only React routes is not sufficient.
+- Current role checks in `middlewares/auth.js` and `client/src/AppShell.jsx` use a hardcoded ObjectID. The planned role-based access work must move authorization to persisted user roles and enforce it on the server; client checks should only shape navigation and UX.
+- Signup currently creates a user and immediately establishes a session. Planned onboarding should restrict user creation to authorized staff and avoid leaving a public signup path unintentionally.
 - API handlers should return JSON errors with appropriate HTTP status codes. Do not use `res.render`, EJS, or flash-message redirects for new API behavior.
 - Keep session identity and authorization checks on the server; client-side visibility checks are only for UX and do not replace middleware.
 
@@ -41,3 +44,9 @@ This project is a React single-page application served by Vite in development an
 - Do not change the MongoDB URL, session store, or cookie behavior without checking login and session flows.
 - Preserve existing model fields expected by the UI (for example `user.firstName`, and appointment `creator`, `status`, and display fields).
 - Do not reintroduce EJS templates, legacy server-rendered page routes, or `/users`, `/appts`, `/patients` backend page proxies. Express should serve the API at `/api`; React/Vite owns page URLs.
+
+### Roadmap and documentation maintenance
+- `README.md` contains the sprint backlog and suggested ideas; `PROJECT_GUIDE.html` is the visual project overview and roadmap. Treat unchecked sprint tasks as planned, not implemented.
+- When a sprint is completed, mark its tasks complete in both files and update descriptions of current functionality. Update these Copilot instructions when architecture, routes, data models, authorization, or development conventions change.
+- Additional codebase-review ideas are listed separately for owner review. Do not silently promote those suggestions to committed sprint scope.
+- Preserve the user's requested manual commit workflow: prepare changes and provide staging, commit, and push commands, but do not commit or push unless explicitly asked.

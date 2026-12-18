@@ -9,6 +9,10 @@ A full-stack web application for **NovoCare**, a primary care clinic. The curren
 - **Patient Browsing** - View the patient list and patient details
 - **User Authentication** - Session-based signup, login, and logout
 
+## Project guide and roadmap
+
+See [`PROJECT_GUIDE.html`](PROJECT_GUIDE.html) for the visual project overview, architecture, functionality, sprint roadmap, and proposed backlog ideas. The guide is a standalone HTML document and can be opened directly in a browser.
+
 ## Tech Stack
 
 ### Backend
@@ -52,7 +56,7 @@ emrs-react/
 └── package.json             # Backend dependencies and root scripts
 ```
 
-The EJS templates have been removed. Express mounts only the JSON API router; React Router owns the application pages in both development and production. Legacy route/controller files and `public/` assets are retained in the repository but are not mounted by the active server.
+Express mounts only the JSON API router; React Router owns the application pages in both development and production.
 
 ## Database
 
